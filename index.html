@@ -1,14 +1,1177 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta http-equiv="refresh" content="0; url=office_elf_secret_clue.html">
-    <link rel="canonical" href="office_elf_secret_clue.html">
-    <title>Office Elf: Secret Clue</title>
-  </head>
-  <body>
-    <p>Opening the game… <a href="office_elf_secret_clue.html">Continue</a></p>
-    <script>window.location.replace("office_elf_secret_clue.html");</script>
-  </body>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Office Elf: Secret Clue</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            pine: {
+              DEFAULT: '#14452f',
+              dark: '#0c2b1d',
+              light: '#1e6042',
+            },
+            crimson: {
+              DEFAULT: '#c41e3a',
+              dark: '#96152b',
+              light: '#e02847',
+            },
+            gold: {
+              DEFAULT: '#d4af37',
+              light: '#f3d87a',
+              dark: '#a88720',
+            },
+            snow: '#fdfdfd',
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Playfair Display', 'serif'],
+          },
+          animation: {
+            'pulse-fast': 'pulse 0.6s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+            'float': 'float 3s ease-in-out infinite',
+            'pop': 'pop 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275)',
+          },
+          keyframes: {
+            float: {
+              '0%, 100%': { transform: 'translateY(0)' },
+              '50%': { transform: 'translateY(-6px)' },
+            },
+            pop: {
+              '0%': { transform: 'scale(0.9)', opacity: '0' },
+              '100%': { transform: 'scale(1)', opacity: '1' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background: radial-gradient(circle at top center, #1e6042 0%, #14452f 45%, #0c2b1d 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Falling Snow Canvas */
+    #snowCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Confetti Canvas */
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    /* Festive tactile button shadow */
+    .btn-tactile {
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.2s ease;
+    }
+    .btn-tactile:active {
+      transform: translateY(3px);
+    }
+
+    .card-shadow {
+      box-shadow: 0 20px 45px -10px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(212, 175, 55, 0.25);
+    }
+
+    .timer-urgent {
+      animation: urgentPulse 0.65s infinite alternate;
+      color: #c41e3a !important;
+      border-color: #c41e3a !important;
+    }
+
+    @keyframes urgentPulse {
+      from {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(196, 30, 58, 0.5);
+      }
+      to {
+        transform: scale(1.06);
+        box-shadow: 0 0 0 12px rgba(196, 30, 58, 0);
+      }
+    }
+
+    /* Custom scrollbar for deck manager */
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(212, 175, 55, 0.5);
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased relative">
+
+  <!-- Background Snow & Foreground Confetti -->
+  <canvas id="snowCanvas"></canvas>
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- Main App Container -->
+  <div class="relative z-10 min-h-screen flex flex-col justify-between">
+
+    <!-- Top Header -->
+    <header class="w-full max-w-5xl mx-auto px-4 pt-4 pb-2 flex items-center justify-between">
+      <button id="homeLogoBtn" class="flex items-center gap-2.5 group text-left focus:outline-none">
+        <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-crimson flex items-center justify-center shadow-lg border-2 border-gold group-hover:scale-105 transition">
+          <span class="text-xl sm:text-2xl">🧝</span>
+        </div>
+        <div>
+          <h1 class="font-display text-lg sm:text-2xl font-extrabold text-snow tracking-tight leading-none">
+            Office Elf
+          </h1>
+          <p class="text-[11px] sm:text-xs font-semibold text-gold-light uppercase tracking-widest mt-0.5">
+            Secret Clue
+          </p>
+        </div>
+      </button>
+
+      <div class="flex items-center gap-2">
+        <!-- Manage Deck Button -->
+        <button id="openDeckBtn" class="flex items-center gap-1.5 bg-white/10 hover:bg-white/20 text-snow border border-gold/40 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold backdrop-blur-sm transition">
+          <span>👥</span>
+          <span class="hidden sm:inline">Coworkers</span>
+          <span id="deckCountBadge" class="bg-gold text-pine-dark text-xs font-bold px-1.5 py-0.5 rounded-full">0</span>
+        </button>
+
+        <!-- Sound Toggle Button -->
+        <button id="muteToggleBtn" title="Toggle Sound" class="w-10 h-10 flex items-center justify-center bg-white/10 hover:bg-white/20 text-snow border border-gold/40 rounded-xl backdrop-blur-sm transition">
+          <span id="soundIcon" class="text-lg">🔊</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Dynamic View Container -->
+    <main class="flex-1 w-full max-w-4xl mx-auto px-4 py-4 sm:py-6 flex flex-col items-center justify-center">
+
+      <!-- ============================================================
+           VIEW 1: PRE-GAME LOBBY
+      ============================================================= -->
+      <section id="view-lobby" class="w-full max-w-2xl bg-snow rounded-3xl p-6 sm:p-8 card-shadow animate-pop">
+        <div class="text-center mb-6">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-pine/10 text-pine font-bold text-xs uppercase tracking-wider mb-3">
+            🎄 2-Player Holiday Party Game
+          </span>
+          <h2 class="font-display text-3xl sm:text-4xl font-extrabold text-pine mb-2">
+            Ready to Spill the Eggnog?
+          </h2>
+          <p class="text-slate-600 text-sm sm:text-base max-w-md mx-auto">
+            <strong>The Elf</strong> gives clever clues about a hidden coworker without saying their name. <strong>Santa</strong> has to guess before the clock runs out!
+          </p>
+        </div>
+
+        <!-- Team / Player Inputs -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+          <div class="bg-pine/5 p-4 rounded-2xl border border-pine/15">
+            <label class="block text-xs font-bold uppercase tracking-wider text-pine mb-1.5">
+              🧝 Player 1 (The Elf / Clue Giver)
+            </label>
+            <input id="player1Input" type="text" value="Alex" maxlength="20"
+              class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-slate-800 font-semibold focus:outline-none focus:ring-2 focus:ring-gold"
+              placeholder="Enter Elf's name" />
+          </div>
+          <div class="bg-crimson/5 p-4 rounded-2xl border border-crimson/15">
+            <label class="block text-xs font-bold uppercase tracking-wider text-crimson mb-1.5">
+              🎅 Player 2 (Santa / The Guesser)
+            </label>
+            <input id="player2Input" type="text" value="Sam" maxlength="20"
+              class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-slate-800 font-semibold focus:outline-none focus:ring-2 focus:ring-gold"
+              placeholder="Enter Santa's name" />
+          </div>
+        </div>
+
+        <!-- Round Settings -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
+              ⏱️ Round Duration
+            </label>
+            <div class="grid grid-cols-3 gap-2" id="durationSelector">
+              <button data-val="30" class="dur-btn py-2.5 rounded-xl font-bold text-sm border-2 border-slate-200 text-slate-600 hover:border-pine/50 transition">30s</button>
+              <button data-val="60" class="dur-btn py-2.5 rounded-xl font-bold text-sm border-2 border-pine bg-pine text-white shadow-md transition">60s</button>
+              <button data-val="90" class="dur-btn py-2.5 rounded-xl font-bold text-sm border-2 border-slate-200 text-slate-600 hover:border-pine/50 transition">90s</button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
+              🔄 Number of Rounds
+            </label>
+            <div class="grid grid-cols-3 gap-2" id="roundsSelector">
+              <button data-val="1" class="rnd-btn py-2.5 rounded-xl font-bold text-sm border-2 border-slate-200 text-slate-600 hover:border-pine/50 transition">1</button>
+              <button data-val="2" class="rnd-btn py-2.5 rounded-xl font-bold text-sm border-2 border-pine bg-pine text-white shadow-md transition">2</button>
+              <button data-val="3" class="rnd-btn py-2.5 rounded-xl font-bold text-sm border-2 border-slate-200 text-slate-600 hover:border-pine/50 transition">3</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Warning if deck is empty -->
+        <div id="emptyDeckWarning" class="hidden mb-4 p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-800 text-sm font-medium text-center">
+          Please add at least 1 coworker in the Coworkers Deck before starting!
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-col sm:flex-row gap-3">
+          <button id="startGameBtn" class="btn-tactile flex-1 bg-crimson hover:bg-crimson-light text-white font-extrabold text-lg py-4 px-6 rounded-2xl shadow-[0_6px_0_#96152b] flex items-center justify-center gap-2">
+            <span>Start Party Game</span>
+            <span>🎁</span>
+          </button>
+          <button id="lobbyManageBtn" class="btn-tactile sm:w-auto bg-pine/10 hover:bg-pine/20 text-pine font-bold py-4 px-5 rounded-2xl border border-pine/20 flex items-center justify-center gap-2">
+            <span>📸</span>
+            <span>Add Photos</span>
+          </button>
+        </div>
+
+        <p class="text-center text-xs text-slate-400 mt-4">
+          Works right out of the box with 8 festive sample coworkers! Upload real photos anytime.
+        </p>
+      </section>
+
+      <!-- ============================================================
+           VIEW 2: PASS THE DEVICE / READY SCREEN
+      ============================================================= -->
+      <section id="view-ready" class="hidden w-full max-w-lg bg-snow rounded-3xl p-8 card-shadow text-center animate-pop">
+        <div class="w-20 h-20 mx-auto mb-4 rounded-full bg-gold/20 border-4 border-gold flex items-center justify-center animate-float">
+          <span class="text-4xl">🤫</span>
+        </div>
+
+        <p id="readyRoundBadge" class="inline-block px-3 py-1 rounded-full bg-pine/10 text-pine font-bold text-xs uppercase tracking-wider mb-3">
+          Round 1 of 2
+        </p>
+
+        <h2 class="font-display text-3xl font-extrabold text-pine mb-2">
+          Pass to <span id="readyElfName" class="text-crimson">Alex</span>!
+        </h2>
+
+        <p class="text-slate-600 text-base mb-6">
+          Make sure <strong id="readySantaName" class="text-pine">Sam</strong> (the Guesser) is looking away from the screen! No peeking!
+        </p>
+
+        <div class="bg-pine/5 rounded-2xl p-4 mb-6 text-left border border-pine/10">
+          <p class="text-xs font-bold text-pine uppercase tracking-wider mb-1">💡 Elf's Golden Rule</p>
+          <p class="text-sm text-slate-700">
+            Give clues about their habits, catchphrases, or desk setup—<strong>never say their name or initials!</strong>
+          </p>
+        </div>
+
+        <button id="beginRoundBtn" class="btn-tactile w-full bg-pine hover:bg-pine-light text-white font-extrabold text-lg py-4 rounded-2xl shadow-[0_6px_0_#0c2b1d] flex items-center justify-center gap-2">
+          <span>I'm Ready — Show Clue!</span>
+          <span>▶️</span>
+        </button>
+      </section>
+
+      <!-- ============================================================
+           VIEW 3: ACTIVE GAMEPLAY
+      ============================================================= -->
+      <section id="view-play" class="hidden w-full max-w-xl animate-pop">
+        <!-- Top Status Bar -->
+        <div class="flex items-center justify-between gap-2 mb-4">
+          <!-- Timer Pill -->
+          <div id="timerBox" class="flex items-center gap-2 bg-snow border-2 border-gold px-4 py-2 rounded-2xl shadow-lg">
+            <span class="text-xl">⏱️</span>
+            <span id="timerDisplay" class="font-mono text-2xl sm:text-3xl font-extrabold text-pine">60</span>
+            <span class="text-xs font-bold text-slate-400">s</span>
+          </div>
+
+          <!-- Score & Skip Trackers -->
+          <div class="flex items-center gap-2">
+            <div class="bg-emerald-600 text-white px-3.5 py-2 rounded-2xl shadow-md flex items-center gap-1.5 border border-emerald-400/50">
+              <span class="text-xs font-bold uppercase opacity-90">Score</span>
+              <span id="scoreDisplay" class="text-xl font-extrabold">0</span>
+            </div>
+            <div class="bg-amber-500 text-white px-3.5 py-2 rounded-2xl shadow-md flex items-center gap-1.5 border border-amber-300/50">
+              <span class="text-xs font-bold uppercase opacity-90">Skip</span>
+              <span id="skipDisplay" class="text-xl font-extrabold">0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Main Coworker Card -->
+        <div class="bg-snow rounded-3xl p-4 sm:p-6 card-shadow mb-4 relative overflow-hidden">
+          <!-- Top Bar inside card -->
+          <div class="flex items-center justify-between mb-3">
+            <span id="playRoundTag" class="text-xs font-bold uppercase tracking-wider text-slate-400">
+              Round 1 • Elf: Alex
+            </span>
+            <button id="toggleHideBtn" class="flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+              <span id="toggleHideIcon">🙈</span>
+              <span id="toggleHideText">Hide Image</span>
+            </button>
+          </div>
+
+          <!-- Coworker Display Area -->
+          <div id="coworkerCardContent" class="flex flex-col items-center justify-center py-2 transition duration-200">
+            <div class="w-44 h-44 sm:w-52 sm:h-52 rounded-3xl overflow-hidden shadow-lg border-4 border-gold/70 bg-slate-100 mb-4 flex items-center justify-center relative">
+              <img id="coworkerImg" src="" alt="Coworker" class="w-full h-full object-cover" />
+              <div id="coworkerAvatarFallback" class="hidden w-full h-full flex items-center justify-center text-6xl sm:text-7xl"></div>
+            </div>
+
+            <h3 id="coworkerName" class="font-display text-2xl sm:text-3xl font-extrabold text-pine text-center leading-tight">
+              Alex - Accounting
+            </h3>
+            <p id="coworkerDept" class="text-xs sm:text-sm font-semibold text-crimson uppercase tracking-widest mt-1">
+              Spreadsheet Wizard
+            </p>
+          </div>
+
+          <!-- Hidden Curtain (when Player 1 hits Hide Image) -->
+          <div id="coworkerHiddenCurtain" class="hidden flex flex-col items-center justify-center py-16 text-center">
+            <span class="text-6xl mb-3">🎁</span>
+            <h3 class="font-display text-2xl font-bold text-pine mb-1">Clue Hidden!</h3>
+            <p class="text-sm text-slate-500">Tap "Show Image" above when Santa looks away.</p>
+          </div>
+
+          <!-- Social Engineer / Clue Prompt Box -->
+          <div class="mt-4 bg-gradient-to-r from-pine/5 via-gold/10 to-pine/5 border border-gold/40 rounded-2xl p-3 flex items-start gap-2.5">
+            <span class="text-lg shrink-0 mt-0.5">🕵️</span>
+            <div>
+              <p class="text-[11px] font-bold uppercase tracking-wider text-pine">Social Engineer Tip</p>
+              <p id="tipText" class="text-xs sm:text-sm font-medium text-slate-700 leading-snug">
+                Describe their go-to coffee order or favorite desk snack—not their job title!
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Big Tactile Action Buttons -->
+        <div class="grid grid-cols-2 gap-3 sm:gap-4">
+          <button id="skipBtn" class="btn-tactile bg-amber-500 hover:bg-amber-400 text-white font-extrabold text-base sm:text-xl py-4 sm:py-5 rounded-2xl shadow-[0_6px_0_#b45309] flex items-center justify-center gap-2">
+            <span>SKIP / PASS</span>
+            <span>⏭️</span>
+          </button>
+
+          <button id="correctBtn" class="btn-tactile bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-base sm:text-xl py-4 sm:py-5 rounded-2xl shadow-[0_6px_0_#065f46] flex items-center justify-center gap-2">
+            <span>CORRECT! (+1)</span>
+            <span>🎉</span>
+          </button>
+        </div>
+
+        <!-- Subtle End Round Early button -->
+        <div class="text-center mt-4">
+          <button id="endEarlyBtn" class="text-xs font-semibold text-snow/60 hover:text-snow underline transition">
+            End Round Early
+          </button>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           VIEW 4: END OF ROUND / FINAL RESULTS
+      ============================================================= -->
+      <section id="view-results" class="hidden w-full max-w-2xl bg-snow rounded-3xl p-6 sm:p-8 card-shadow animate-pop">
+        <div class="text-center mb-6">
+          <span class="text-5xl block mb-2">🏆</span>
+          <p id="resultsSubtitle" class="text-xs font-bold uppercase tracking-widest text-crimson mb-1">
+            Round 1 Complete!
+          </p>
+          <h2 class="font-display text-3xl sm:text-4xl font-extrabold text-pine mb-3">
+            <span id="resultsScoreBig" class="text-emerald-600">0</span> Points!
+          </h2>
+          <p id="resultsSummaryText" class="text-slate-600 text-sm sm:text-base">
+            Awesome teamwork, Alex & Sam!
+          </p>
+        </div>
+
+        <!-- Stats Pills -->
+        <div class="grid grid-cols-2 gap-3 mb-6">
+          <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 text-center">
+            <p class="text-xs font-bold uppercase text-emerald-700">Guessed Right</p>
+            <p id="resultsCorrectCount" class="text-2xl font-extrabold text-emerald-600">0</p>
+          </div>
+          <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 text-center">
+            <p class="text-xs font-bold uppercase text-amber-700">Skipped / Passed</p>
+            <p id="resultsSkipCount" class="text-2xl font-extrabold text-amber-600">0</p>
+          </div>
+        </div>
+
+        <!-- Breakdown Lists -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+          <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-700 mb-2 flex items-center gap-1.5">
+              <span>✅</span> Correct Guesses
+            </h3>
+            <ul id="correctList" class="space-y-1.5 text-sm text-slate-700 max-h-40 overflow-y-auto custom-scroll pr-1"></ul>
+          </div>
+
+          <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-amber-700 mb-2 flex items-center gap-1.5">
+              <span>⏭️</span> Skipped
+            </h3>
+            <ul id="skippedList" class="space-y-1.5 text-sm text-slate-700 max-h-40 overflow-y-auto custom-scroll pr-1"></ul>
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex flex-col sm:flex-row gap-3">
+          <button id="nextRoundBtn" class="btn-tactile flex-1 bg-crimson hover:bg-crimson-light text-white font-extrabold text-lg py-4 rounded-2xl shadow-[0_6px_0_#96152b] flex items-center justify-center gap-2">
+            <span>Next Round (Swap Roles!)</span>
+            <span>🔄</span>
+          </button>
+          <button id="playAgainBtn" class="btn-tactile flex-1 bg-pine hover:bg-pine-light text-white font-extrabold text-lg py-4 rounded-2xl shadow-[0_6px_0_#0c2b1d] flex items-center justify-center gap-2">
+            <span>Back to Lobby</span>
+            <span>🏠</span>
+          </button>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="text-center py-3 px-4 text-xs text-snow/50">
+      Made for Office Holiday Parties • Tip: Full-screen on a tablet or project on the office TV!
+    </footer>
+  </div>
+
+  <!-- ============================================================
+       MODAL: COWORKER DECK / ADMIN SETUP
+  ============================================================= -->
+  <div id="deckModal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+    <div class="bg-snow w-full max-w-2xl rounded-3xl shadow-2xl border-2 border-gold/50 overflow-hidden flex flex-col max-h-[90vh] animate-pop">
+      <!-- Modal Header -->
+      <div class="bg-pine text-snow px-6 py-4 flex items-center justify-between">
+        <div>
+          <h2 class="font-display text-xl sm:text-2xl font-bold">Manage Coworkers Deck</h2>
+          <p class="text-xs text-gold-light">Add real photos (local only, never uploaded to a server!) or use festive presets.</p>
+        </div>
+        <button id="closeDeckBtn" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-lg font-bold transition">
+          ✕
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-5 overflow-y-auto custom-scroll space-y-5 flex-1">
+
+        <!-- Add New Coworker Form -->
+        <div class="bg-pine/5 border border-pine/15 rounded-2xl p-4">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-pine mb-3">➕ Add a Coworker</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+            <input id="newCoworkerName" type="text" placeholder="Name (e.g., Jordan)" maxlength="30"
+              class="bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-gold" />
+            <input id="newCoworkerDept" type="text" placeholder="Dept / Fun Tag (e.g., Marketing)" maxlength="30"
+              class="bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-gold" />
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+            <label class="flex-1 flex items-center justify-center gap-2 bg-white border-2 border-dashed border-pine/30 hover:border-pine rounded-xl px-4 py-2.5 cursor-pointer transition text-sm font-semibold text-pine">
+              <span>📷</span>
+              <span id="fileUploadLabel">Choose Photo (Optional)</span>
+              <input id="newCoworkerFile" type="file" accept="image/*" class="hidden" />
+            </label>
+
+            <button id="addCoworkerBtn" class="btn-tactile bg-pine hover:bg-pine-light text-white font-bold text-sm px-6 py-2.5 rounded-xl shadow-[0_4px_0_#0c2b1d]">
+              Add to Deck
+            </button>
+          </div>
+        </div>
+
+        <!-- Existing Deck Header -->
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">
+            Current Deck (<span id="modalDeckCount">0</span>)
+          </h3>
+          <button id="resetDeckBtn" class="text-xs font-bold text-crimson hover:underline">
+            Reset to Default Festive Team
+          </button>
+        </div>
+
+        <!-- Deck Grid -->
+        <div id="deckGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="bg-slate-50 px-6 py-3 border-t border-slate-200 flex justify-end">
+        <button id="doneDeckBtn" class="btn-tactile bg-crimson hover:bg-crimson-light text-white font-bold text-sm px-6 py-2.5 rounded-xl shadow-[0_4px_0_#96152b]">
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       JAVASCRIPT: GAME ENGINE, AUDIO, SNOW, CONFETTI
+  ============================================================= -->
+  <script>
+    /***************************************************************
+     * 1. BUILT-IN DEFAULT COWORKERS & SOCIAL ENGINEER TIPS
+     ***************************************************************/
+    const DEFAULT_COWORKERS = [
+      { id: 'c1', name: 'Alex - Accounting', dept: 'Spreadsheet Wizard', emoji: '🧮', bg: '#e0f2fe', img: null },
+      { id: 'c2', name: 'Maria - HR', dept: 'Culture & Snacks Captain', emoji: '🎁', bg: '#fce7f3', img: null },
+      { id: 'c3', name: 'Ben - IT', dept: 'Did You Reboot It?', emoji: '💻', bg: '#dcfce7', img: null },
+      { id: 'c4', name: 'Chloe - Marketing', dept: 'Coffee & Vibes Lead', emoji: '☕', bg: '#fef3c7', img: null },
+      { id: 'c5', name: 'Marcus - Sales', dept: 'Q4 Closer', emoji: '🔔', bg: '#fee2e2', img: null },
+      { id: 'c6', name: 'Priya - Design', dept: 'Font Perfectionist', emoji: '🎨', bg: '#ede9fe', img: null },
+      { id: 'c7', name: 'David - Operations', dept: 'Calendar Ninja', emoji: '📅', bg: '#ffedd5', img: null },
+      { id: 'c8', name: 'Sofia - Support', dept: 'Calm in the Storm', emoji: '🎧', bg: '#ccfbf1', img: null },
+    ];
+
+    const SOCIAL_ENGINEER_TIPS = [
+      "Describe their coffee habit or favorite desk snack—not their job title!",
+      "Mention a catchphrase they always use in meetings or Slack!",
+      "Describe where they sit or what's usually on their desk.",
+      "Give a clue about their Zoom/Teams background or camera style.",
+      "Describe their energy on a Monday morning vs. a Friday afternoon!",
+      "Mention an emoji they react with way too often.",
+      "Think of a recent office moment everyone remembers them for."
+    ];
+
+    /***************************************************************
+     * 2. STATE MANAGEMENT
+     ***************************************************************/
+    const state = {
+      coworkers: [...DEFAULT_COWORKERS],
+      roundDuration: 60,
+      totalRounds: 2,
+      currentRound: 1,
+      player1Name: 'Alex',
+      player2Name: 'Sam',
+      // Active round state
+      deckQueue: [],
+      currentCard: null,
+      timeLeft: 60,
+      timerId: null,
+      score: 0,
+      skipped: 0,
+      correctItems: [],
+      skippedItems: [],
+      imageHidden: false,
+      isMuted: false,
+      // Cumulative multi-round score
+      totalScore: 0,
+    };
+
+    /***************************************************************
+     * 3. WEB AUDIO API SOUND EFFECTS (No external URLs needed!)
+     ***************************************************************/
+    let audioCtx = null;
+
+    function ensureAudioCtx() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playTone(freq, type = 'sine', duration = 0.15, gainVal = 0.12, startOffset = 0) {
+      if (state.isMuted) return;
+      try {
+        ensureAudioCtx();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime + startOffset;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(gainVal, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + duration);
+      } catch (e) {
+        // Ignore audio errors on restricted devices
+      }
+    }
+
+    const sfx = {
+      correct: () => {
+        // Festive ascending chime
+        playTone(523.25, 'triangle', 0.18, 0.18, 0);     // C5
+        playTone(659.25, 'triangle', 0.18, 0.18, 0.08);  // E5
+        playTone(783.99, 'triangle', 0.28, 0.2, 0.16);   // G5
+        playTone(1046.5, 'sine', 0.35, 0.18, 0.24);      // C6
+      },
+      skip: () => {
+        // Soft descending nudge
+        playTone(280, 'sine', 0.12, 0.12, 0);
+        playTone(210, 'sine', 0.18, 0.12, 0.08);
+      },
+      tick: () => {
+        // Crisp clock tick for final 5 seconds
+        playTone(880, 'square', 0.05, 0.05, 0);
+      },
+      roundEnd: () => {
+        // Holiday bell finish
+        playTone(587.33, 'triangle', 0.3, 0.18, 0);      // D5
+        playTone(440.00, 'triangle', 0.45, 0.18, 0.18);  // A4
+      }
+    };
+
+    /***************************************************************
+     * 4. DOM ELEMENTS
+     ***************************************************************/
+    const views = {
+      lobby: document.getElementById('view-lobby'),
+      ready: document.getElementById('view-ready'),
+      play: document.getElementById('view-play'),
+      results: document.getElementById('view-results'),
+    };
+
+    const el = {
+      deckCountBadge: document.getElementById('deckCountBadge'),
+      modalDeckCount: document.getElementById('modalDeckCount'),
+      muteToggleBtn: document.getElementById('muteToggleBtn'),
+      soundIcon: document.getElementById('soundIcon'),
+      homeLogoBtn: document.getElementById('homeLogoBtn'),
+      openDeckBtn: document.getElementById('openDeckBtn'),
+      lobbyManageBtn: document.getElementById('lobbyManageBtn'),
+      closeDeckBtn: document.getElementById('closeDeckBtn'),
+      doneDeckBtn: document.getElementById('doneDeckBtn'),
+      deckModal: document.getElementById('deckModal'),
+      deckGrid: document.getElementById('deckGrid'),
+      newCoworkerName: document.getElementById('newCoworkerName'),
+      newCoworkerDept: document.getElementById('newCoworkerDept'),
+      newCoworkerFile: document.getElementById('newCoworkerFile'),
+      fileUploadLabel: document.getElementById('fileUploadLabel'),
+      addCoworkerBtn: document.getElementById('addCoworkerBtn'),
+      resetDeckBtn: document.getElementById('resetDeckBtn'),
+      emptyDeckWarning: document.getElementById('emptyDeckWarning'),
+
+      player1Input: document.getElementById('player1Input'),
+      player2Input: document.getElementById('player2Input'),
+      startGameBtn: document.getElementById('startGameBtn'),
+
+      readyRoundBadge: document.getElementById('readyRoundBadge'),
+      readyElfName: document.getElementById('readyElfName'),
+      readySantaName: document.getElementById('readySantaName'),
+      beginRoundBtn: document.getElementById('beginRoundBtn'),
+
+      timerBox: document.getElementById('timerBox'),
+      timerDisplay: document.getElementById('timerDisplay'),
+      scoreDisplay: document.getElementById('scoreDisplay'),
+      skipDisplay: document.getElementById('skipDisplay'),
+      playRoundTag: document.getElementById('playRoundTag'),
+      toggleHideBtn: document.getElementById('toggleHideBtn'),
+      toggleHideIcon: document.getElementById('toggleHideIcon'),
+      toggleHideText: document.getElementById('toggleHideText'),
+      coworkerCardContent: document.getElementById('coworkerCardContent'),
+      coworkerHiddenCurtain: document.getElementById('coworkerHiddenCurtain'),
+      coworkerImg: document.getElementById('coworkerImg'),
+      coworkerAvatarFallback: document.getElementById('coworkerAvatarFallback'),
+      coworkerName: document.getElementById('coworkerName'),
+      coworkerDept: document.getElementById('coworkerDept'),
+      tipText: document.getElementById('tipText'),
+      skipBtn: document.getElementById('skipBtn'),
+      correctBtn: document.getElementById('correctBtn'),
+      endEarlyBtn: document.getElementById('endEarlyBtn'),
+
+      resultsSubtitle: document.getElementById('resultsSubtitle'),
+      resultsScoreBig: document.getElementById('resultsScoreBig'),
+      resultsSummaryText: document.getElementById('resultsSummaryText'),
+      resultsCorrectCount: document.getElementById('resultsCorrectCount'),
+      resultsSkipCount: document.getElementById('resultsSkipCount'),
+      correctList: document.getElementById('correctList'),
+      skippedList: document.getElementById('skippedList'),
+      nextRoundBtn: document.getElementById('nextRoundBtn'),
+      playAgainBtn: document.getElementById('playAgainBtn'),
+    };
+
+    /***************************************************************
+     * 5. VIEW NAVIGATION & UTILITIES
+     ***************************************************************/
+    function showView(viewKey) {
+      Object.values(views).forEach(v => v.classList.add('hidden'));
+      views[viewKey].classList.remove('hidden');
+    }
+
+    function shuffle(array) {
+      const arr = [...array];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function getActiveRoles() {
+      // Alternate roles each round so both players get to be The Elf & Santa!
+      const isOdd = state.currentRound % 2 === 1;
+      return {
+        elf: isOdd ? state.player1Name : state.player2Name,
+        santa: isOdd ? state.player2Name : state.player1Name,
+      };
+    }
+
+    function updateDeckCountUI() {
+      el.deckCountBadge.textContent = state.coworkers.length;
+      el.modalDeckCount.textContent = state.coworkers.length;
+      if (state.coworkers.length > 0) {
+        el.emptyDeckWarning.classList.add('hidden');
+      }
+    }
+
+    /***************************************************************
+     * 6. DECK MANAGER (ADMIN MODE)
+     ***************************************************************/
+    function renderDeckModal() {
+      updateDeckCountUI();
+      el.deckGrid.innerHTML = '';
+
+      if (state.coworkers.length === 0) {
+        el.deckGrid.innerHTML = `<div class="col-span-full text-center py-8 text-slate-400 text-sm">No coworkers in deck. Add one above or click "Reset to Default Festive Team".</div>`;
+        return;
+      }
+
+      state.coworkers.forEach(person => {
+        const card = document.createElement('div');
+        card.className = 'flex items-center gap-3 p-2.5 rounded-2xl bg-slate-50 border border-slate-200';
+
+        const avatarHTML = person.img
+          ? `<img src="${person.img}" alt="${person.name}" class="w-12 h-12 rounded-xl object-cover shrink-0 border border-gold/50" />`
+          : `<div class="w-12 h-12 rounded-xl flex items-center justify-center text-2xl shrink-0 border border-slate-200" style="background:${person.bg}">${person.emoji}</div>`;
+
+        card.innerHTML = `
+          ${avatarHTML}
+          <div class="flex-1 min-w-0">
+            <p class="font-bold text-sm text-pine truncate">${person.name}</p>
+            <p class="text-xs text-slate-500 truncate">${person.dept || 'Holiday MVP'}</p>
+          </div>
+          <button data-id="${person.id}" class="delete-card-btn w-8 h-8 rounded-lg hover:bg-crimson/10 text-slate-400 hover:text-crimson flex items-center justify-center transition" title="Remove">
+            🗑️
+          </button>
+        `;
+        el.deckGrid.appendChild(card);
+      });
+
+      document.querySelectorAll('.delete-card-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-id');
+          state.coworkers = state.coworkers.filter(c => c.id !== id);
+          renderDeckModal();
+        });
+      });
+    }
+
+    el.newCoworkerFile.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      el.fileUploadLabel.textContent = file ? file.name : 'Choose Photo (Optional)';
+    });
+
+    el.addCoworkerBtn.addEventListener('click', () => {
+      const name = el.newCoworkerName.value.trim();
+      const dept = el.newCoworkerDept.value.trim() || 'Team Superstar';
+      if (!name) {
+        el.newCoworkerName.focus();
+        el.newCoworkerName.classList.add('ring-2', 'ring-crimson');
+        setTimeout(() => el.newCoworkerName.classList.remove('ring-2', 'ring-crimson'), 800);
+        return;
+      }
+
+      const file = el.newCoworkerFile.files[0];
+      const imgUrl = file ? URL.createObjectURL(file) : null;
+      const festiveEmojis = ['🎅', '🤶', '🧝', '🦌', '⛄', '🎄', '🎁', '🍪'];
+      const bgColors = ['#fee2e2', '#dcfce7', '#fef3c7', '#e0f2fe', '#fce7f3', '#ede9fe'];
+
+      state.coworkers.unshift({
+        id: 'custom_' + Date.now(),
+        name,
+        dept,
+        emoji: festiveEmojis[Math.floor(Math.random() * festiveEmojis.length)],
+        bg: bgColors[Math.floor(Math.random() * bgColors.length)],
+        img: imgUrl,
+      });
+
+      el.newCoworkerName.value = '';
+      el.newCoworkerDept.value = '';
+      el.newCoworkerFile.value = '';
+      el.fileUploadLabel.textContent = 'Choose Photo (Optional)';
+      renderDeckModal();
+    });
+
+    el.resetDeckBtn.addEventListener('click', () => {
+      state.coworkers = [...DEFAULT_COWORKERS];
+      renderDeckModal();
+    });
+
+    function openDeck() {
+      renderDeckModal();
+      el.deckModal.classList.remove('hidden');
+    }
+    function closeDeck() {
+      el.deckModal.classList.add('hidden');
+    }
+
+    el.openDeckBtn.addEventListener('click', openDeck);
+    el.lobbyManageBtn.addEventListener('click', openDeck);
+    el.closeDeckBtn.addEventListener('click', closeDeck);
+    el.doneDeckBtn.addEventListener('click', closeDeck);
+
+    /***************************************************************
+     * 7. LOBBY & GAME FLOW
+     ***************************************************************/
+    // Duration Buttons
+    document.querySelectorAll('.dur-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.roundDuration = parseInt(btn.getAttribute('data-val'), 10);
+        document.querySelectorAll('.dur-btn').forEach(b => {
+          b.className = 'dur-btn py-2.5 rounded-xl font-bold text-sm border-2 border-slate-200 text-slate-600 hover:border-pine/50 transition';
+        });
+        btn.className = 'dur-btn py-2.5 rounded-xl font-bold text-sm border-2 border-pine bg-pine text-white shadow-md transition';
+      });
+    });
+
+    // Rounds Buttons
+    document.querySelectorAll('.rnd-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.totalRounds = parseInt(btn.getAttribute('data-val'), 10);
+        document.querySelectorAll('.rnd-btn').forEach(b => {
+          b.className = 'rnd-btn py-2.5 rounded-xl font-bold text-sm border-2 border-slate-200 text-slate-600 hover:border-pine/50 transition';
+        });
+        btn.className = 'rnd-btn py-2.5 rounded-xl font-bold text-sm border-2 border-pine bg-pine text-white shadow-md transition';
+      });
+    });
+
+    // Sound Mute Toggle
+    el.muteToggleBtn.addEventListener('click', () => {
+      state.isMuted = !state.isMuted;
+      el.soundIcon.textContent = state.isMuted ? '🔇' : '🔊';
+    });
+
+    // Home Logo
+    el.homeLogoBtn.addEventListener('click', () => {
+      stopTimer();
+      showView('lobby');
+    });
+
+    // Start Game
+    el.startGameBtn.addEventListener('click', () => {
+      if (state.coworkers.length === 0) {
+        el.emptyDeckWarning.classList.remove('hidden');
+        return;
+      }
+      ensureAudioCtx();
+      state.player1Name = el.player1Input.value.trim() || 'Player 1';
+      state.player2Name = el.player2Input.value.trim() || 'Player 2';
+      state.currentRound = 1;
+      state.totalScore = 0;
+      prepareReadyScreen();
+    });
+
+    function prepareReadyScreen() {
+      const roles = getActiveRoles();
+      el.readyRoundBadge.textContent = `Round ${state.currentRound} of ${state.totalRounds}`;
+      el.readyElfName.textContent = roles.elf;
+      el.readySantaName.textContent = roles.santa;
+      showView('ready');
+    }
+
+    el.beginRoundBtn.addEventListener('click', () => {
+      startRound();
+    });
+
+    /***************************************************************
+     * 8. ACTIVE GAMEPLAY
+     ***************************************************************/
+    function startRound() {
+      const roles = getActiveRoles();
+      state.timeLeft = state.roundDuration;
+      state.score = 0;
+      state.skipped = 0;
+      state.correctItems = [];
+      state.skippedItems = [];
+      state.imageHidden = false;
+      state.deckQueue = shuffle(state.coworkers);
+
+      el.timerDisplay.textContent = state.timeLeft;
+      el.timerBox.classList.remove('timer-urgent');
+      el.scoreDisplay.textContent = '0';
+      el.skipDisplay.textContent = '0';
+      el.playRoundTag.textContent = `Round ${state.currentRound} • Elf: ${roles.elf}`;
+
+      setImageHidden(false);
+      showNextCard();
+      showView('play');
+
+      stopTimer();
+      state.timerId = setInterval(() => {
+        state.timeLeft--;
+        el.timerDisplay.textContent = state.timeLeft;
+
+        if (state.timeLeft <= 10 && state.timeLeft > 0) {
+          el.timerBox.classList.add('timer-urgent');
+        }
+        if (state.timeLeft <= 5 && state.timeLeft > 0) {
+          sfx.tick();
+        }
+        if (state.timeLeft <= 0) {
+          endRound();
+        }
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (state.timerId) {
+        clearInterval(state.timerId);
+        state.timerId = null;
+      }
+    }
+
+    function showNextCard() {
+      if (state.deckQueue.length === 0) {
+        // Reshuffle seamlessly if players fly through the deck!
+        state.deckQueue = shuffle(state.coworkers);
+      }
+      state.currentCard = state.deckQueue.pop();
+
+      el.coworkerName.textContent = state.currentCard.name;
+      el.coworkerDept.textContent = state.currentCard.dept || 'Holiday MVP';
+
+      if (state.currentCard.img) {
+        el.coworkerImg.src = state.currentCard.img;
+        el.coworkerImg.classList.remove('hidden');
+        el.coworkerAvatarFallback.classList.add('hidden');
+      } else {
+        el.coworkerImg.classList.add('hidden');
+        el.coworkerAvatarFallback.classList.remove('hidden');
+        el.coworkerAvatarFallback.textContent = state.currentCard.emoji;
+        el.coworkerAvatarFallback.style.backgroundColor = state.currentCard.bg;
+      }
+
+      // Rotate Social Engineer tip
+      const randomTip = SOCIAL_ENGINEER_TIPS[Math.floor(Math.random() * SOCIAL_ENGINEER_TIPS.length)];
+      el.tipText.textContent = randomTip;
+    }
+
+    function setImageHidden(hidden) {
+      state.imageHidden = hidden;
+      if (hidden) {
+        el.coworkerCardContent.classList.add('hidden');
+        el.coworkerHiddenCurtain.classList.remove('hidden');
+        el.toggleHideIcon.textContent = '👀';
+        el.toggleHideText.textContent = 'Show Image';
+      } else {
+        el.coworkerCardContent.classList.remove('hidden');
+        el.coworkerHiddenCurtain.classList.add('hidden');
+        el.toggleHideIcon.textContent = '🙈';
+        el.toggleHideText.textContent = 'Hide Image';
+      }
+    }
+
+    el.toggleHideBtn.addEventListener('click', () => {
+      setImageHidden(!state.imageHidden);
+    });
+
+    el.correctBtn.addEventListener('click', () => {
+      if (!state.currentCard) return;
+      state.score++;
+      state.correctItems.push(state.currentCard);
+      el.scoreDisplay.textContent = state.score;
+      sfx.correct();
+      burstConfetti();
+      showNextCard();
+    });
+
+    el.skipBtn.addEventListener('click', () => {
+      if (!state.currentCard) return;
+      state.skipped++;
+      state.skippedItems.push(state.currentCard);
+      el.skipDisplay.textContent = state.skipped;
+      sfx.skip();
+      showNextCard();
+    });
+
+    el.endEarlyBtn.addEventListener('click', () => {
+      endRound();
+    });
+
+    function endRound() {
+      stopTimer();
+      sfx.roundEnd();
+      state.totalScore += state.score;
+
+      const roles = getActiveRoles();
+      const isFinalRound = state.currentRound >= state.totalRounds;
+
+      el.resultsSubtitle.textContent = isFinalRound
+        ? `Game Over! Total Team Score: ${state.totalScore}`
+        : `Round ${state.currentRound} of ${state.totalRounds} Complete!`;
+
+      el.resultsScoreBig.textContent = state.score;
+      el.resultsCorrectCount.textContent = state.score;
+      el.resultsSkipCount.textContent = state.skipped;
+      el.resultsSummaryText.textContent = `Great job, ${roles.elf} (Elf) & ${roles.santa} (Santa)!`;
+
+      // Populate Lists
+      el.correctList.innerHTML = state.correctItems.length
+        ? state.correctItems.map(c => `<li class="flex items-center gap-2"><span>${c.emoji || '⭐'}</span> <span class="font-medium">${c.name}</span></li>`).join('')
+        : `<li class="text-slate-400 italic">None this round—next time!</li>`;
+
+      el.skippedList.innerHTML = state.skippedItems.length
+        ? state.skippedItems.map(c => `<li class="flex items-center gap-2"><span>${c.emoji || '⏭️'}</span> <span>${c.name}</span></li>`).join('')
+        : `<li class="text-slate-400 italic">Zero skips! Impressive!</li>`;
+
+      if (isFinalRound) {
+        el.nextRoundBtn.classList.add('hidden');
+      } else {
+        el.nextRoundBtn.classList.remove('hidden');
+      }
+
+      showView('results');
+    }
+
+    el.nextRoundBtn.addEventListener('click', () => {
+      state.currentRound++;
+      prepareReadyScreen();
+    });
+
+    el.playAgainBtn.addEventListener('click', () => {
+      stopTimer();
+      showView('lobby');
+    });
+
+    /***************************************************************
+     * 9. FALLING SNOW ANIMATION
+     ***************************************************************/
+    const snowCanvas = document.getElementById('snowCanvas');
+    const snowCtx = snowCanvas.getContext('2d');
+    let snowflakes = [];
+
+    function resizeCanvases() {
+      snowCanvas.width = window.innerWidth;
+      snowCanvas.height = window.innerHeight;
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+
+    function initSnow() {
+      snowflakes = [];
+      const count = Math.min(70, Math.floor(window.innerWidth / 20));
+      for (let i = 0; i < count; i++) {
+        snowflakes.push({
+          x: Math.random() * snowCanvas.width,
+          y: Math.random() * snowCanvas.height,
+          r: Math.random() * 2.5 + 1,
+          speed: Math.random() * 0.9 + 0.35,
+          drift: Math.random() * 0.6 - 0.3,
+          opacity: Math.random() * 0.55 + 0.25
+        });
+      }
+    }
+
+    function animateSnow() {
+      snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+      snowflakes.forEach(f => {
+        snowCtx.beginPath();
+        snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        snowCtx.fillStyle = `rgba(255, 255, 255, ${f.opacity})`;
+        snowCtx.fill();
+
+        f.y += f.speed;
+        f.x += f.drift;
+        if (f.y > snowCanvas.height) {
+          f.y = -5;
+          f.x = Math.random() * snowCanvas.width;
+        }
+        if (f.x > snowCanvas.width) f.x = 0;
+        if (f.x < 0) f.x = snowCanvas.width;
+      });
+      requestAnimationFrame(animateSnow);
+    }
+
+    /***************************************************************
+     * 10. CONFETTI BURST ANIMATION
+     ***************************************************************/
+    const confettiCanvas = document.getElementById('confettiCanvas');
+    const confettiCtx = confettiCanvas.getContext('2d');
+    let confettiPieces = [];
+    let confettiAnimId = null;
+
+    function burstConfetti() {
+      const colors = ['#c41e3a', '#d4af37', '#10b981', '#ffffff', '#f3d87a'];
+      const originX = window.innerWidth / 2;
+      const originY = window.innerHeight * 0.55;
+
+      for (let i = 0; i < 45; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = Math.random() * 9 + 4;
+        confettiPieces.push({
+          x: originX,
+          y: originY,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 4,
+          size: Math.random() * 7 + 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rotation: Math.random() * 360,
+          rotSpeed: Math.random() * 10 - 5,
+          life: 1.0
+        });
+      }
+      if (!confettiAnimId) animateConfetti();
+    }
+
+    function animateConfetti() {
+      confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      confettiPieces = confettiPieces.filter(p => p.life > 0);
+
+      confettiPieces.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.25; // gravity
+        p.rotation += p.rotSpeed;
+        p.life -= 0.018;
+
+        confettiCtx.save();
+        confettiCtx.translate(p.x, p.y);
+        confettiCtx.rotate((p.rotation * Math.PI) / 180);
+        confettiCtx.globalAlpha = Math.max(0, p.life);
+        confettiCtx.fillStyle = p.color;
+        confettiCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+        confettiCtx.restore();
+      });
+
+      if (confettiPieces.length > 0) {
+        confettiAnimId = requestAnimationFrame(animateConfetti);
+      } else {
+        confettiAnimId = null;
+      }
+    }
+
+    /***************************************************************
+     * 11. BOOTSTRAP ON LOAD
+     ***************************************************************/
+    window.addEventListener('resize', () => {
+      resizeCanvases();
+      initSnow();
+    });
+
+    window.onload = () => {
+      resizeCanvases();
+      initSnow();
+      animateSnow();
+      updateDeckCountUI();
+    };
+  </script>
+</body>
 </html>
