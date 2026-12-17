@@ -66,7 +66,6 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    /* Falling Snow Canvas */
     #snowCanvas {
       position: fixed;
       inset: 0;
@@ -76,17 +75,15 @@
       z-index: 1;
     }
 
-    /* Confetti Canvas */
     #confettiCanvas {
       position: fixed;
       inset: 0;
       width: 100%;
       height: 100%;
       pointer-events: none;
-      z-index: 50;
+      z-index: 60;
     }
 
-    /* Festive tactile button shadow */
     .btn-tactile {
       transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.2s ease;
     }
@@ -115,7 +112,6 @@
       }
     }
 
-    /* Custom scrollbar for deck manager */
     .custom-scroll::-webkit-scrollbar {
       width: 6px;
     }
@@ -130,6 +126,48 @@
   </style>
 </head>
 <body class="text-slate-800 antialiased relative">
+
+  <!-- ============================================================
+       FULL-SCREEN PROMO SPLASH OVERLAY (banner.jpg)
+  ============================================================= -->
+  <div id="promoOverlay" class="fixed inset-0 z-50 flex flex-col items-center justify-center p-4 bg-black/90 backdrop-blur-md">
+    <div class="relative max-w-4xl w-full flex flex-col items-center animate-pop">
+      <!-- Close Button (Top Right) -->
+      <button
+        id="closePromoBtn"
+        aria-label="Close banner and enter game"
+        class="absolute -top-3 -right-2 sm:-top-5 sm:-right-5 z-10 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-crimson hover:bg-crimson-light text-white font-extrabold text-xl shadow-xl border-2 border-gold flex items-center justify-center transition transform hover:scale-110"
+      >
+        ✕
+      </button>
+
+      <!-- Banner Image -->
+      <img
+        id="promoBannerImg"
+        src="banner.jpg"
+        alt="Office Elf: Secret Clue - Setup & Rules"
+        class="w-full max-h-[80vh] object-contain rounded-2xl border-2 border-gold shadow-[0_0_40px_rgba(212,175,55,0.35)] bg-pine-dark"
+        onerror="this.style.display='none'; document.getElementById('bannerFallback').classList.remove('hidden');"
+      />
+
+      <!-- Fallback if banner.jpg is missing -->
+      <div id="bannerFallback" class="hidden w-full max-w-lg bg-pine-dark border-2 border-gold rounded-2xl p-8 text-center text-snow shadow-2xl">
+        <p class="text-4xl mb-3">🎄</p>
+        <h2 class="font-display text-2xl font-bold text-gold-light mb-2">Office Elf: Secret Clue</h2>
+        <p class="text-sm text-snow/80">
+          Place <code class="bg-white/10 px-1.5 py-0.5 rounded">banner.jpg</code> in the same folder as <code class="bg-white/10 px-1.5 py-0.5 rounded">index.html</code> to display your promo banner here.
+        </p>
+      </div>
+
+      <!-- Bottom CTA Button -->
+      <button
+        id="enterGameBtn"
+        class="btn-tactile mt-4 bg-crimson hover:bg-crimson-light text-white font-extrabold text-base sm:text-lg px-8 py-3 rounded-2xl shadow-[0_5px_0_#96152b] border border-gold/60"
+      >
+        Close &amp; Play Game 🎮
+      </button>
+    </div>
+  </div>
 
   <!-- Background Snow & Foreground Confetti -->
   <canvas id="snowCanvas"></canvas>
@@ -155,6 +193,12 @@
       </button>
 
       <div class="flex items-center gap-2">
+        <!-- Re-open Rules Banner Button -->
+        <button id="showBannerBtn" title="View Rules Banner" class="flex items-center gap-1.5 bg-white/10 hover:bg-white/20 text-snow border border-gold/40 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold backdrop-blur-sm transition">
+          <span>📢</span>
+          <span class="hidden sm:inline">Rules</span>
+        </button>
+
         <!-- Manage Deck Button -->
         <button id="openDeckBtn" class="flex items-center gap-1.5 bg-white/10 hover:bg-white/20 text-snow border border-gold/40 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold backdrop-blur-sm transition">
           <span>👥</span>
@@ -294,14 +338,12 @@
       <section id="view-play" class="hidden w-full max-w-xl animate-pop">
         <!-- Top Status Bar -->
         <div class="flex items-center justify-between gap-2 mb-4">
-          <!-- Timer Pill -->
           <div id="timerBox" class="flex items-center gap-2 bg-snow border-2 border-gold px-4 py-2 rounded-2xl shadow-lg">
             <span class="text-xl">⏱️</span>
             <span id="timerDisplay" class="font-mono text-2xl sm:text-3xl font-extrabold text-pine">60</span>
             <span class="text-xs font-bold text-slate-400">s</span>
           </div>
 
-          <!-- Score & Skip Trackers -->
           <div class="flex items-center gap-2">
             <div class="bg-emerald-600 text-white px-3.5 py-2 rounded-2xl shadow-md flex items-center gap-1.5 border border-emerald-400/50">
               <span class="text-xs font-bold uppercase opacity-90">Score</span>
@@ -316,7 +358,6 @@
 
         <!-- Main Coworker Card -->
         <div class="bg-snow rounded-3xl p-4 sm:p-6 card-shadow mb-4 relative overflow-hidden">
-          <!-- Top Bar inside card -->
           <div class="flex items-center justify-between mb-3">
             <span id="playRoundTag" class="text-xs font-bold uppercase tracking-wider text-slate-400">
               Round 1 • Elf: Alex
@@ -327,7 +368,6 @@
             </button>
           </div>
 
-          <!-- Coworker Display Area -->
           <div id="coworkerCardContent" class="flex flex-col items-center justify-center py-2 transition duration-200">
             <div class="w-44 h-44 sm:w-52 sm:h-52 rounded-3xl overflow-hidden shadow-lg border-4 border-gold/70 bg-slate-100 mb-4 flex items-center justify-center relative">
               <img id="coworkerImg" src="" alt="Coworker" class="w-full h-full object-cover" />
@@ -342,14 +382,12 @@
             </p>
           </div>
 
-          <!-- Hidden Curtain (when Player 1 hits Hide Image) -->
           <div id="coworkerHiddenCurtain" class="hidden flex flex-col items-center justify-center py-16 text-center">
             <span class="text-6xl mb-3">🎁</span>
             <h3 class="font-display text-2xl font-bold text-pine mb-1">Clue Hidden!</h3>
             <p class="text-sm text-slate-500">Tap "Show Image" above when Santa looks away.</p>
           </div>
 
-          <!-- Social Engineer / Clue Prompt Box -->
           <div class="mt-4 bg-gradient-to-r from-pine/5 via-gold/10 to-pine/5 border border-gold/40 rounded-2xl p-3 flex items-start gap-2.5">
             <span class="text-lg shrink-0 mt-0.5">🕵️</span>
             <div>
@@ -361,7 +399,7 @@
           </div>
         </div>
 
-        <!-- Big Tactile Action Buttons -->
+        <!-- Action Buttons -->
         <div class="grid grid-cols-2 gap-3 sm:gap-4">
           <button id="skipBtn" class="btn-tactile bg-amber-500 hover:bg-amber-400 text-white font-extrabold text-base sm:text-xl py-4 sm:py-5 rounded-2xl shadow-[0_6px_0_#b45309] flex items-center justify-center gap-2">
             <span>SKIP / PASS</span>
@@ -374,7 +412,6 @@
           </button>
         </div>
 
-        <!-- Subtle End Round Early button -->
         <div class="text-center mt-4">
           <button id="endEarlyBtn" class="text-xs font-semibold text-snow/60 hover:text-snow underline transition">
             End Round Early
@@ -395,11 +432,10 @@
             <span id="resultsScoreBig" class="text-emerald-600">0</span> Points!
           </h2>
           <p id="resultsSummaryText" class="text-slate-600 text-sm sm:text-base">
-            Awesome teamwork, Alex & Sam!
+            Awesome teamwork, Alex &amp; Sam!
           </p>
         </div>
 
-        <!-- Stats Pills -->
         <div class="grid grid-cols-2 gap-3 mb-6">
           <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 text-center">
             <p class="text-xs font-bold uppercase text-emerald-700">Guessed Right</p>
@@ -411,7 +447,6 @@
           </div>
         </div>
 
-        <!-- Breakdown Lists -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
           <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200">
             <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-700 mb-2 flex items-center gap-1.5">
@@ -428,7 +463,6 @@
           </div>
         </div>
 
-        <!-- Actions -->
         <div class="flex flex-col sm:flex-row gap-3">
           <button id="nextRoundBtn" class="btn-tactile flex-1 bg-crimson hover:bg-crimson-light text-white font-extrabold text-lg py-4 rounded-2xl shadow-[0_6px_0_#96152b] flex items-center justify-center gap-2">
             <span>Next Round (Swap Roles!)</span>
@@ -454,7 +488,6 @@
   ============================================================= -->
   <div id="deckModal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
     <div class="bg-snow w-full max-w-2xl rounded-3xl shadow-2xl border-2 border-gold/50 overflow-hidden flex flex-col max-h-[90vh] animate-pop">
-      <!-- Modal Header -->
       <div class="bg-pine text-snow px-6 py-4 flex items-center justify-between">
         <div>
           <h2 class="font-display text-xl sm:text-2xl font-bold">Manage Coworkers Deck</h2>
@@ -465,10 +498,7 @@
         </button>
       </div>
 
-      <!-- Modal Body -->
       <div class="p-5 overflow-y-auto custom-scroll space-y-5 flex-1">
-
-        <!-- Add New Coworker Form -->
         <div class="bg-pine/5 border border-pine/15 rounded-2xl p-4">
           <h3 class="text-xs font-bold uppercase tracking-wider text-pine mb-3">➕ Add a Coworker</h3>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
@@ -491,7 +521,6 @@
           </div>
         </div>
 
-        <!-- Existing Deck Header -->
         <div class="flex items-center justify-between">
           <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">
             Current Deck (<span id="modalDeckCount">0</span>)
@@ -501,13 +530,9 @@
           </button>
         </div>
 
-        <!-- Deck Grid -->
-        <div id="deckGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <!-- Populated dynamically via JS -->
-        </div>
+        <div id="deckGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
       </div>
 
-      <!-- Modal Footer -->
       <div class="bg-slate-50 px-6 py-3 border-t border-slate-200 flex justify-end">
         <button id="doneDeckBtn" class="btn-tactile bg-crimson hover:bg-crimson-light text-white font-bold text-sm px-6 py-2.5 rounded-xl shadow-[0_4px_0_#96152b]">
           Done
@@ -517,12 +542,9 @@
   </div>
 
   <!-- ============================================================
-       JAVASCRIPT: GAME ENGINE, AUDIO, SNOW, CONFETTI
+       JAVASCRIPT: GAME ENGINE, AUDIO, SNOW, CONFETTI, BANNER
   ============================================================= -->
   <script>
-    /***************************************************************
-     * 1. BUILT-IN DEFAULT COWORKERS & SOCIAL ENGINEER TIPS
-     ***************************************************************/
     const DEFAULT_COWORKERS = [
       { id: 'c1', name: 'Alex - Accounting', dept: 'Spreadsheet Wizard', emoji: '🧮', bg: '#e0f2fe', img: null },
       { id: 'c2', name: 'Maria - HR', dept: 'Culture & Snacks Captain', emoji: '🎁', bg: '#fce7f3', img: null },
@@ -536,7 +558,7 @@
 
     const SOCIAL_ENGINEER_TIPS = [
       "Describe their coffee habit or favorite desk snack—not their job title!",
-      "Mention a catchphrase they always use in meetings or Slack!",
+      "Mention a catchphrase they always use in meetings or chat!",
       "Describe where they sit or what's usually on their desk.",
       "Give a clue about their Zoom/Teams background or camera style.",
       "Describe their energy on a Monday morning vs. a Friday afternoon!",
@@ -544,9 +566,6 @@
       "Think of a recent office moment everyone remembers them for."
     ];
 
-    /***************************************************************
-     * 2. STATE MANAGEMENT
-     ***************************************************************/
     const state = {
       coworkers: [...DEFAULT_COWORKERS],
       roundDuration: 60,
@@ -554,7 +573,6 @@
       currentRound: 1,
       player1Name: 'Alex',
       player2Name: 'Sam',
-      // Active round state
       deckQueue: [],
       currentCard: null,
       timeLeft: 60,
@@ -565,13 +583,9 @@
       skippedItems: [],
       imageHidden: false,
       isMuted: false,
-      // Cumulative multi-round score
       totalScore: 0,
     };
 
-    /***************************************************************
-     * 3. WEB AUDIO API SOUND EFFECTS (No external URLs needed!)
-     ***************************************************************/
     let audioCtx = null;
 
     function ensureAudioCtx() {
@@ -600,38 +614,29 @@
         gain.connect(audioCtx.destination);
         osc.start(now);
         osc.stop(now + duration);
-      } catch (e) {
-        // Ignore audio errors on restricted devices
-      }
+      } catch (e) {}
     }
 
     const sfx = {
       correct: () => {
-        // Festive ascending chime
-        playTone(523.25, 'triangle', 0.18, 0.18, 0);     // C5
-        playTone(659.25, 'triangle', 0.18, 0.18, 0.08);  // E5
-        playTone(783.99, 'triangle', 0.28, 0.2, 0.16);   // G5
-        playTone(1046.5, 'sine', 0.35, 0.18, 0.24);      // C6
+        playTone(523.25, 'triangle', 0.18, 0.18, 0);
+        playTone(659.25, 'triangle', 0.18, 0.18, 0.08);
+        playTone(783.99, 'triangle', 0.28, 0.2, 0.16);
+        playTone(1046.5, 'sine', 0.35, 0.18, 0.24);
       },
       skip: () => {
-        // Soft descending nudge
         playTone(280, 'sine', 0.12, 0.12, 0);
         playTone(210, 'sine', 0.18, 0.12, 0.08);
       },
       tick: () => {
-        // Crisp clock tick for final 5 seconds
         playTone(880, 'square', 0.05, 0.05, 0);
       },
       roundEnd: () => {
-        // Holiday bell finish
-        playTone(587.33, 'triangle', 0.3, 0.18, 0);      // D5
-        playTone(440.00, 'triangle', 0.45, 0.18, 0.18);  // A4
+        playTone(587.33, 'triangle', 0.3, 0.18, 0);
+        playTone(440.00, 'triangle', 0.45, 0.18, 0.18);
       }
     };
 
-    /***************************************************************
-     * 4. DOM ELEMENTS
-     ***************************************************************/
     const views = {
       lobby: document.getElementById('view-lobby'),
       ready: document.getElementById('view-ready'),
@@ -640,6 +645,11 @@
     };
 
     const el = {
+      promoOverlay: document.getElementById('promoOverlay'),
+      closePromoBtn: document.getElementById('closePromoBtn'),
+      enterGameBtn: document.getElementById('enterGameBtn'),
+      showBannerBtn: document.getElementById('showBannerBtn'),
+
       deckCountBadge: document.getElementById('deckCountBadge'),
       modalDeckCount: document.getElementById('modalDeckCount'),
       muteToggleBtn: document.getElementById('muteToggleBtn'),
@@ -683,6 +693,7 @@
       coworkerName: document.getElementById('coworkerName'),
       coworkerDept: document.getElementById('coworkerDept'),
       tipText: document.getElementById('tipText'),
+
       skipBtn: document.getElementById('skipBtn'),
       correctBtn: document.getElementById('correctBtn'),
       endEarlyBtn: document.getElementById('endEarlyBtn'),
@@ -698,68 +709,73 @@
       playAgainBtn: document.getElementById('playAgainBtn'),
     };
 
-    /***************************************************************
-     * 5. VIEW NAVIGATION & UTILITIES
-     ***************************************************************/
+    // ============================================================
+    // PROMO SPLASH OVERLAY CONTROLS
+    // ============================================================
+    function closePromoOverlay() {
+      el.promoOverlay.classList.add('hidden');
+    }
+
+    el.closePromoBtn.addEventListener('click', closePromoOverlay);
+    el.enterGameBtn.addEventListener('click', closePromoOverlay);
+    el.showBannerBtn.addEventListener('click', () => el.promoOverlay.classList.remove('hidden'));
+    el.promoOverlay.addEventListener('click', (e) => {
+      if (e.target === el.promoOverlay) closePromoOverlay();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !el.promoOverlay.classList.contains('hidden')) {
+        closePromoOverlay();
+      }
+    });
+
+    // ============================================================
+    // VIEW SWITCHING & HELPERS
+    // ============================================================
     function showView(viewKey) {
       Object.values(views).forEach(v => v.classList.add('hidden'));
       views[viewKey].classList.remove('hidden');
     }
 
-    function shuffle(array) {
-      const arr = [...array];
-      for (let i = arr.length - 1; i > 0; i--) {
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
-        [arr[i], arr[j]] = [arr[j], arr[i]];
+        [copy[i], copy[j]] = [copy[j], copy[i]];
       }
-      return arr;
+      return copy;
     }
 
-    function getActiveRoles() {
-      // Alternate roles each round so both players get to be The Elf & Santa!
-      const isOdd = state.currentRound % 2 === 1;
-      return {
-        elf: isOdd ? state.player1Name : state.player2Name,
-        santa: isOdd ? state.player2Name : state.player1Name,
-      };
+    function updateDeckCounts() {
+      const count = state.coworkers.length;
+      el.deckCountBadge.textContent = count;
+      el.modalDeckCount.textContent = count;
     }
 
-    function updateDeckCountUI() {
-      el.deckCountBadge.textContent = state.coworkers.length;
-      el.modalDeckCount.textContent = state.coworkers.length;
-      if (state.coworkers.length > 0) {
-        el.emptyDeckWarning.classList.add('hidden');
-      }
-    }
-
-    /***************************************************************
-     * 6. DECK MANAGER (ADMIN MODE)
-     ***************************************************************/
-    function renderDeckModal() {
-      updateDeckCountUI();
+    function renderDeckGrid() {
       el.deckGrid.innerHTML = '';
-
       if (state.coworkers.length === 0) {
-        el.deckGrid.innerHTML = `<div class="col-span-full text-center py-8 text-slate-400 text-sm">No coworkers in deck. Add one above or click "Reset to Default Festive Team".</div>`;
+        el.deckGrid.innerHTML = '<p class="col-span-full text-center text-sm text-slate-400 py-6">No coworkers yet. Add one above!</p>';
         return;
       }
 
-      state.coworkers.forEach(person => {
+      state.coworkers.forEach((person) => {
         const card = document.createElement('div');
-        card.className = 'flex items-center gap-3 p-2.5 rounded-2xl bg-slate-50 border border-slate-200';
+        card.className = 'flex items-center justify-between gap-3 bg-white border border-slate-200 rounded-2xl p-2.5 shadow-sm';
 
-        const avatarHTML = person.img
-          ? `<img src="${person.img}" alt="${person.name}" class="w-12 h-12 rounded-xl object-cover shrink-0 border border-gold/50" />`
-          : `<div class="w-12 h-12 rounded-xl flex items-center justify-center text-2xl shrink-0 border border-slate-200" style="background:${person.bg}">${person.emoji}</div>`;
+        const avatarHtml = person.img
+          ? `<img src="${person.img}" alt="${person.name}" class="w-11 h-11 rounded-xl object-cover shrink-0 border border-slate-200" />`
+          : `<div class="w-11 h-11 rounded-xl flex items-center justify-center text-2xl shrink-0" style="background:${person.bg || '#e2e8f0'}">${person.emoji || '🎄'}</div>`;
 
         card.innerHTML = `
-          ${avatarHTML}
-          <div class="flex-1 min-w-0">
-            <p class="font-bold text-sm text-pine truncate">${person.name}</p>
-            <p class="text-xs text-slate-500 truncate">${person.dept || 'Holiday MVP'}</p>
+          <div class="flex items-center gap-3 min-w-0">
+            ${avatarHtml}
+            <div class="min-w-0">
+              <p class="text-sm font-bold text-slate-800 truncate">${person.name}</p>
+              <p class="text-xs text-slate-500 truncate">${person.dept || 'Coworker'}</p>
+            </div>
           </div>
-          <button data-id="${person.id}" class="delete-card-btn w-8 h-8 rounded-lg hover:bg-crimson/10 text-slate-400 hover:text-crimson flex items-center justify-center transition" title="Remove">
-            🗑️
+          <button data-id="${person.id}" class="delete-card-btn shrink-0 w-8 h-8 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 font-bold text-sm flex items-center justify-center transition" title="Remove">
+            ✕
           </button>
         `;
         el.deckGrid.appendChild(card);
@@ -769,58 +785,22 @@
         btn.addEventListener('click', () => {
           const id = btn.getAttribute('data-id');
           state.coworkers = state.coworkers.filter(c => c.id !== id);
-          renderDeckModal();
+          updateDeckCounts();
+          renderDeckGrid();
         });
       });
     }
 
-    el.newCoworkerFile.addEventListener('change', (e) => {
-      const file = e.target.files[0];
-      el.fileUploadLabel.textContent = file ? file.name : 'Choose Photo (Optional)';
-    });
-
-    el.addCoworkerBtn.addEventListener('click', () => {
-      const name = el.newCoworkerName.value.trim();
-      const dept = el.newCoworkerDept.value.trim() || 'Team Superstar';
-      if (!name) {
-        el.newCoworkerName.focus();
-        el.newCoworkerName.classList.add('ring-2', 'ring-crimson');
-        setTimeout(() => el.newCoworkerName.classList.remove('ring-2', 'ring-crimson'), 800);
-        return;
-      }
-
-      const file = el.newCoworkerFile.files[0];
-      const imgUrl = file ? URL.createObjectURL(file) : null;
-      const festiveEmojis = ['🎅', '🤶', '🧝', '🦌', '⛄', '🎄', '🎁', '🍪'];
-      const bgColors = ['#fee2e2', '#dcfce7', '#fef3c7', '#e0f2fe', '#fce7f3', '#ede9fe'];
-
-      state.coworkers.unshift({
-        id: 'custom_' + Date.now(),
-        name,
-        dept,
-        emoji: festiveEmojis[Math.floor(Math.random() * festiveEmojis.length)],
-        bg: bgColors[Math.floor(Math.random() * bgColors.length)],
-        img: imgUrl,
-      });
-
-      el.newCoworkerName.value = '';
-      el.newCoworkerDept.value = '';
-      el.newCoworkerFile.value = '';
-      el.fileUploadLabel.textContent = 'Choose Photo (Optional)';
-      renderDeckModal();
-    });
-
-    el.resetDeckBtn.addEventListener('click', () => {
-      state.coworkers = [...DEFAULT_COWORKERS];
-      renderDeckModal();
-    });
-
+    // Deck Modal Listeners
     function openDeck() {
-      renderDeckModal();
+      renderDeckGrid();
       el.deckModal.classList.remove('hidden');
     }
     function closeDeck() {
       el.deckModal.classList.add('hidden');
+      if (state.coworkers.length > 0) {
+        el.emptyDeckWarning.classList.add('hidden');
+      }
     }
 
     el.openDeckBtn.addEventListener('click', openDeck);
@@ -828,10 +808,71 @@
     el.closeDeckBtn.addEventListener('click', closeDeck);
     el.doneDeckBtn.addEventListener('click', closeDeck);
 
-    /***************************************************************
-     * 7. LOBBY & GAME FLOW
-     ***************************************************************/
-    // Duration Buttons
+    el.newCoworkerFile.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      el.fileUploadLabel.textContent = file ? file.name : 'Choose Photo (Optional)';
+    });
+
+    const FESTIVE_EMOJIS = ['🎅', '🤶', '🧝', '🦌', '⛄', '🍪', '🎄', '🎁', '☕', '🌟'];
+    const PASTEL_BGS = ['#e0f2fe', '#fce7f3', '#dcfce7', '#fef3c7', '#fee2e2', '#ede9fe', '#ffedd5', '#ccfbf1'];
+
+    el.addCoworkerBtn.addEventListener('click', () => {
+      const name = el.newCoworkerName.value.trim();
+      const dept = el.newCoworkerDept.value.trim() || 'Holiday Team';
+      const file = el.newCoworkerFile.files[0];
+
+      if (!name) {
+        el.newCoworkerName.focus();
+        el.newCoworkerName.classList.add('ring-2', 'ring-crimson');
+        setTimeout(() => el.newCoworkerName.classList.remove('ring-2', 'ring-crimson'), 800);
+        return;
+      }
+
+      const addEntry = (imgDataUrl) => {
+        state.coworkers.unshift({
+          id: 'c_' + Date.now() + Math.random().toString(36).slice(2, 6),
+          name,
+          dept,
+          emoji: FESTIVE_EMOJIS[Math.floor(Math.random() * FESTIVE_EMOJIS.length)],
+          bg: PASTEL_BGS[Math.floor(Math.random() * PASTEL_BGS.length)],
+          img: imgDataUrl,
+        });
+        el.newCoworkerName.value = '';
+        el.newCoworkerDept.value = '';
+        el.newCoworkerFile.value = '';
+        el.fileUploadLabel.textContent = 'Choose Photo (Optional)';
+        updateDeckCounts();
+        renderDeckGrid();
+      };
+
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = (ev) => addEntry(ev.target.result);
+        reader.readAsDataURL(file);
+      } else {
+        addEntry(null);
+      }
+    });
+
+    el.resetDeckBtn.addEventListener('click', () => {
+      state.coworkers = [...DEFAULT_COWORKERS];
+      updateDeckCounts();
+      renderDeckGrid();
+    });
+
+    // Sound Toggle
+    el.muteToggleBtn.addEventListener('click', () => {
+      state.isMuted = !state.isMuted;
+      el.soundIcon.textContent = state.isMuted ? '🔇' : '🔊';
+    });
+
+    // Home logo returns to lobby
+    el.homeLogoBtn.addEventListener('click', () => {
+      clearInterval(state.timerId);
+      showView('lobby');
+    });
+
+    // Duration & Round selectors
     document.querySelectorAll('.dur-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         state.roundDuration = parseInt(btn.getAttribute('data-val'), 10);
@@ -842,7 +883,6 @@
       });
     });
 
-    // Rounds Buttons
     document.querySelectorAll('.rnd-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         state.totalRounds = parseInt(btn.getAttribute('data-val'), 10);
@@ -853,24 +893,31 @@
       });
     });
 
-    // Sound Mute Toggle
-    el.muteToggleBtn.addEventListener('click', () => {
-      state.isMuted = !state.isMuted;
-      el.soundIcon.textContent = state.isMuted ? '🔇' : '🔊';
-    });
+    // ============================================================
+    // GAME FLOW
+    // ============================================================
+    function getCurrentRoles() {
+      const p1IsElf = state.currentRound % 2 === 1;
+      return {
+        elf: p1IsElf ? state.player1Name : state.player2Name,
+        santa: p1IsElf ? state.player2Name : state.player1Name,
+      };
+    }
 
-    // Home Logo
-    el.homeLogoBtn.addEventListener('click', () => {
-      stopTimer();
-      showView('lobby');
-    });
+    function prepareReadyScreen() {
+      const roles = getCurrentRoles();
+      el.readyRoundBadge.textContent = `Round ${state.currentRound} of ${state.totalRounds}`;
+      el.readyElfName.textContent = roles.elf;
+      el.readySantaName.textContent = roles.santa;
+      showView('ready');
+    }
 
-    // Start Game
     el.startGameBtn.addEventListener('click', () => {
       if (state.coworkers.length === 0) {
         el.emptyDeckWarning.classList.remove('hidden');
         return;
       }
+      el.emptyDeckWarning.classList.add('hidden');
       ensureAudioCtx();
       state.player1Name = el.player1Input.value.trim() || 'Player 1';
       state.player2Name = el.player2Input.value.trim() || 'Player 2';
@@ -879,94 +926,76 @@
       prepareReadyScreen();
     });
 
-    function prepareReadyScreen() {
-      const roles = getActiveRoles();
-      el.readyRoundBadge.textContent = `Round ${state.currentRound} of ${state.totalRounds}`;
-      el.readyElfName.textContent = roles.elf;
-      el.readySantaName.textContent = roles.santa;
-      showView('ready');
+    function showNextCard() {
+      if (state.deckQueue.length === 0) {
+        state.deckQueue = shuffle(state.coworkers);
+      }
+      state.currentCard = state.deckQueue.pop();
+      const card = state.currentCard;
+
+      if (card.img) {
+        el.coworkerImg.src = card.img;
+        el.coworkerImg.classList.remove('hidden');
+        el.coworkerAvatarFallback.classList.add('hidden');
+      } else {
+        el.coworkerImg.classList.add('hidden');
+        el.coworkerAvatarFallback.classList.remove('hidden');
+        el.coworkerAvatarFallback.style.background = card.bg || '#e2e8f0';
+        el.coworkerAvatarFallback.textContent = card.emoji || '🎄';
+      }
+
+      el.coworkerName.textContent = card.name;
+      el.coworkerDept.textContent = card.dept || 'Holiday Team';
+      el.tipText.textContent = SOCIAL_ENGINEER_TIPS[Math.floor(Math.random() * SOCIAL_ENGINEER_TIPS.length)];
+
+      if (state.imageHidden) {
+        state.imageHidden = false;
+        el.coworkerCardContent.classList.remove('hidden');
+        el.coworkerHiddenCurtain.classList.add('hidden');
+        el.toggleHideIcon.textContent = '🙈';
+        el.toggleHideText.textContent = 'Hide Image';
+      }
     }
 
-    el.beginRoundBtn.addEventListener('click', () => {
-      startRound();
-    });
-
-    /***************************************************************
-     * 8. ACTIVE GAMEPLAY
-     ***************************************************************/
     function startRound() {
-      const roles = getActiveRoles();
+      const roles = getCurrentRoles();
+      state.deckQueue = shuffle(state.coworkers);
       state.timeLeft = state.roundDuration;
       state.score = 0;
       state.skipped = 0;
       state.correctItems = [];
       state.skippedItems = [];
-      state.imageHidden = false;
-      state.deckQueue = shuffle(state.coworkers);
 
-      el.timerDisplay.textContent = state.timeLeft;
-      el.timerBox.classList.remove('timer-urgent');
+      el.playRoundTag.textContent = `Round ${state.currentRound} • Elf: ${roles.elf}`;
       el.scoreDisplay.textContent = '0';
       el.skipDisplay.textContent = '0';
-      el.playRoundTag.textContent = `Round ${state.currentRound} • Elf: ${roles.elf}`;
+      el.timerDisplay.textContent = state.timeLeft;
+      el.timerBox.classList.remove('timer-urgent');
 
-      setImageHidden(false);
       showNextCard();
       showView('play');
 
-      stopTimer();
+      clearInterval(state.timerId);
       state.timerId = setInterval(() => {
-        state.timeLeft--;
+        state.timeLeft -= 1;
         el.timerDisplay.textContent = state.timeLeft;
 
-        if (state.timeLeft <= 10 && state.timeLeft > 0) {
-          el.timerBox.classList.add('timer-urgent');
-        }
         if (state.timeLeft <= 5 && state.timeLeft > 0) {
+          el.timerBox.classList.add('timer-urgent');
           sfx.tick();
         }
+
         if (state.timeLeft <= 0) {
           endRound();
         }
       }, 1000);
     }
 
-    function stopTimer() {
-      if (state.timerId) {
-        clearInterval(state.timerId);
-        state.timerId = null;
-      }
-    }
+    el.beginRoundBtn.addEventListener('click', startRound);
 
-    function showNextCard() {
-      if (state.deckQueue.length === 0) {
-        // Reshuffle seamlessly if players fly through the deck!
-        state.deckQueue = shuffle(state.coworkers);
-      }
-      state.currentCard = state.deckQueue.pop();
-
-      el.coworkerName.textContent = state.currentCard.name;
-      el.coworkerDept.textContent = state.currentCard.dept || 'Holiday MVP';
-
-      if (state.currentCard.img) {
-        el.coworkerImg.src = state.currentCard.img;
-        el.coworkerImg.classList.remove('hidden');
-        el.coworkerAvatarFallback.classList.add('hidden');
-      } else {
-        el.coworkerImg.classList.add('hidden');
-        el.coworkerAvatarFallback.classList.remove('hidden');
-        el.coworkerAvatarFallback.textContent = state.currentCard.emoji;
-        el.coworkerAvatarFallback.style.backgroundColor = state.currentCard.bg;
-      }
-
-      // Rotate Social Engineer tip
-      const randomTip = SOCIAL_ENGINEER_TIPS[Math.floor(Math.random() * SOCIAL_ENGINEER_TIPS.length)];
-      el.tipText.textContent = randomTip;
-    }
-
-    function setImageHidden(hidden) {
-      state.imageHidden = hidden;
-      if (hidden) {
+    el.toggleHideBtn.addEventListener('click', () => {
+      state.imageHidden = !state.imageHidden;
+      if (state.imageHidden) {
         el.coworkerCardContent.classList.add('hidden');
         el.coworkerHiddenCurtain.classList.remove('hidden');
         el.toggleHideIcon.textContent = '👀';
@@ -977,63 +1006,61 @@
         el.toggleHideIcon.textContent = '🙈';
         el.toggleHideText.textContent = 'Hide Image';
       }
-    }
-
-    el.toggleHideBtn.addEventListener('click', () => {
-      setImageHidden(!state.imageHidden);
     });
 
     el.correctBtn.addEventListener('click', () => {
       if (!state.currentCard) return;
-      state.score++;
-      state.correctItems.push(state.currentCard);
+      state.score += 1;
+      state.correctItems.push(state.currentCard.name);
       el.scoreDisplay.textContent = state.score;
       sfx.correct();
-      burstConfetti();
+      fireConfetti(45);
       showNextCard();
     });
 
     el.skipBtn.addEventListener('click', () => {
       if (!state.currentCard) return;
-      state.skipped++;
-      state.skippedItems.push(state.currentCard);
+      state.skipped += 1;
+      state.skippedItems.push(state.currentCard.name);
       el.skipDisplay.textContent = state.skipped;
       sfx.skip();
       showNextCard();
     });
 
-    el.endEarlyBtn.addEventListener('click', () => {
-      endRound();
-    });
+    el.endEarlyBtn.addEventListener('click', endRound);
 
     function endRound() {
-      stopTimer();
+      clearInterval(state.timerId);
+      el.timerBox.classList.remove('timer-urgent');
       sfx.roundEnd();
       state.totalScore += state.score;
 
-      const roles = getActiveRoles();
       const isFinalRound = state.currentRound >= state.totalRounds;
+      const roles = getCurrentRoles();
 
       el.resultsSubtitle.textContent = isFinalRound
-        ? `Game Over! Total Team Score: ${state.totalScore}`
+        ? `Game Over! All ${state.totalRounds} Rounds Complete!`
         : `Round ${state.currentRound} of ${state.totalRounds} Complete!`;
 
-      el.resultsScoreBig.textContent = state.score;
+      el.resultsScoreBig.textContent = isFinalRound ? state.totalScore : state.score;
+      el.resultsSummaryText.textContent = isFinalRound
+        ? `Total team score for ${state.player1Name} & ${state.player2Name}!`
+        : `Great clues, ${roles.elf}! Up next: swap roles!`;
+
       el.resultsCorrectCount.textContent = state.score;
       el.resultsSkipCount.textContent = state.skipped;
-      el.resultsSummaryText.textContent = `Great job, ${roles.elf} (Elf) & ${roles.santa} (Santa)!`;
 
-      // Populate Lists
       el.correctList.innerHTML = state.correctItems.length
-        ? state.correctItems.map(c => `<li class="flex items-center gap-2"><span>${c.emoji || '⭐'}</span> <span class="font-medium">${c.name}</span></li>`).join('')
-        : `<li class="text-slate-400 italic">None this round—next time!</li>`;
+        ? state.correctItems.map(n => `<li class="flex items-center gap-1.5"><span class="text-emerald-500">•</span>${n}</li>`).join('')
+        : '<li class="text-slate-400 italic">None this round</li>';
 
       el.skippedList.innerHTML = state.skippedItems.length
-        ? state.skippedItems.map(c => `<li class="flex items-center gap-2"><span>${c.emoji || '⏭️'}</span> <span>${c.name}</span></li>`).join('')
-        : `<li class="text-slate-400 italic">Zero skips! Impressive!</li>`;
+        ? state.skippedItems.map(n => `<li class="flex items-center gap-1.5"><span class="text-amber-500">•</span>${n}</li>`).join('')
+        : '<li class="text-slate-400 italic">No skips!</li>';
 
       if (isFinalRound) {
         el.nextRoundBtn.classList.add('hidden');
+        fireConfetti(100);
       } else {
         el.nextRoundBtn.classList.remove('hidden');
       }
@@ -1042,18 +1069,17 @@
     }
 
     el.nextRoundBtn.addEventListener('click', () => {
-      state.currentRound++;
+      state.currentRound += 1;
       prepareReadyScreen();
     });
 
     el.playAgainBtn.addEventListener('click', () => {
-      stopTimer();
       showView('lobby');
     });
 
-    /***************************************************************
-     * 9. FALLING SNOW ANIMATION
-     ***************************************************************/
+    // ============================================================
+    // FALLING SNOW CANVAS
+    // ============================================================
     const snowCanvas = document.getElementById('snowCanvas');
     const snowCtx = snowCanvas.getContext('2d');
     let snowflakes = [];
@@ -1066,112 +1092,89 @@
     }
 
     function initSnow() {
-      snowflakes = [];
-      const count = Math.min(70, Math.floor(window.innerWidth / 20));
-      for (let i = 0; i < count; i++) {
-        snowflakes.push({
-          x: Math.random() * snowCanvas.width,
-          y: Math.random() * snowCanvas.height,
-          r: Math.random() * 2.5 + 1,
-          speed: Math.random() * 0.9 + 0.35,
-          drift: Math.random() * 0.6 - 0.3,
-          opacity: Math.random() * 0.55 + 0.25
-        });
-      }
+      snowflakes = Array.from({ length: 65 }, () => ({
+        x: Math.random() * snowCanvas.width,
+        y: Math.random() * snowCanvas.height,
+        r: Math.random() * 3 + 1.2,
+        d: Math.random() * 0.8 + 0.4,
+        drift: Math.random() * 0.6 - 0.3,
+        alpha: Math.random() * 0.55 + 0.25,
+      }));
     }
 
-    function animateSnow() {
+    function drawSnow() {
       snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
       snowflakes.forEach(f => {
         snowCtx.beginPath();
         snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        snowCtx.fillStyle = `rgba(255, 255, 255, ${f.opacity})`;
+        snowCtx.fillStyle = `rgba(255, 255, 255, ${f.alpha})`;
         snowCtx.fill();
 
-        f.y += f.speed;
+        f.y += f.d;
         f.x += f.drift;
-        if (f.y > snowCanvas.height) {
+        if (f.y > snowCanvas.height + 5) {
           f.y = -5;
           f.x = Math.random() * snowCanvas.width;
         }
-        if (f.x > snowCanvas.width) f.x = 0;
-        if (f.x < 0) f.x = snowCanvas.width;
+        if (f.x > snowCanvas.width + 5) f.x = -5;
+        if (f.x < -5) f.x = snowCanvas.width + 5;
       });
-      requestAnimationFrame(animateSnow);
+      requestAnimationFrame(drawSnow);
     }
 
-    /***************************************************************
-     * 10. CONFETTI BURST ANIMATION
-     ***************************************************************/
+    // ============================================================
+    // CONFETTI CANVAS
+    // ============================================================
     const confettiCanvas = document.getElementById('confettiCanvas');
     const confettiCtx = confettiCanvas.getContext('2d');
     let confettiPieces = [];
-    let confettiAnimId = null;
+    const CONFETTI_COLORS = ['#c41e3a', '#d4af37', '#1e6042', '#f3d87a', '#ffffff', '#10b981'];
 
-    function burstConfetti() {
-      const colors = ['#c41e3a', '#d4af37', '#10b981', '#ffffff', '#f3d87a'];
-      const originX = window.innerWidth / 2;
-      const originY = window.innerHeight * 0.55;
-
-      for (let i = 0; i < 45; i++) {
-        const angle = Math.random() * Math.PI * 2;
-        const speed = Math.random() * 9 + 4;
+    function fireConfetti(count = 50) {
+      for (let i = 0; i < count; i++) {
         confettiPieces.push({
-          x: originX,
-          y: originY,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed - 4,
-          size: Math.random() * 7 + 4,
-          color: colors[Math.floor(Math.random() * colors.length)],
-          rotation: Math.random() * 360,
-          rotSpeed: Math.random() * 10 - 5,
-          life: 1.0
+          x: confettiCanvas.width / 2 + (Math.random() - 0.5) * 160,
+          y: confettiCanvas.height * 0.45,
+          vx: (Math.random() - 0.5) * 12,
+          vy: (Math.random() * -10) - 4,
+          size: Math.random() * 8 + 5,
+          color: CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)],
+          rot: Math.random() * 360,
+          vrot: (Math.random() - 0.5) * 12,
+          life: 1,
         });
       }
-      if (!confettiAnimId) animateConfetti();
     }
 
-    function animateConfetti() {
+    function drawConfetti() {
       confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
-      confettiPieces = confettiPieces.filter(p => p.life > 0);
-
-      confettiPieces.forEach(p => {
+      confettiPieces.forEach((p, idx) => {
         p.x += p.vx;
         p.y += p.vy;
-        p.vy += 0.25; // gravity
-        p.rotation += p.rotSpeed;
-        p.life -= 0.018;
+        p.vy += 0.28;
+        p.rot += p.vrot;
+        p.life -= 0.014;
 
         confettiCtx.save();
         confettiCtx.translate(p.x, p.y);
-        confettiCtx.rotate((p.rotation * Math.PI) / 180);
+        confettiCtx.rotate((p.rot * Math.PI) / 180);
         confettiCtx.globalAlpha = Math.max(0, p.life);
         confettiCtx.fillStyle = p.color;
-        confettiCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+        confettiCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
         confettiCtx.restore();
-      });
 
-      if (confettiPieces.length > 0) {
-        confettiAnimId = requestAnimationFrame(animateConfetti);
-      } else {
-        confettiAnimId = null;
-      }
+        if (p.life <= 0) confettiPieces.splice(idx, 1);
+      });
+      requestAnimationFrame(drawConfetti);
     }
 
-    /***************************************************************
-     * 11. BOOTSTRAP ON LOAD
-     ***************************************************************/
-    window.addEventListener('resize', () => {
-      resizeCanvases();
-      initSnow();
-    });
-
-    window.onload = () => {
-      resizeCanvases();
-      initSnow();
-      animateSnow();
-      updateDeckCountUI();
-    };
+    // Boot
+    window.addEventListener('resize', resizeCanvases);
+    resizeCanvases();
+    initSnow();
+    drawSnow();
+    drawConfetti();
+    updateDeckCounts();
   </script>
 </body>
 </html>
